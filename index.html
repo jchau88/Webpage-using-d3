@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script type="module">
+    console.log(d3); // Test if d3 is loaded
+
+    // Add an SVG canvas
+    const svg = d3.select("body")
+      .append("svg")
+      .attr("width", 800)
+      .attr("height", 400)
+      .style("background-color", "lightgrey");
+
+    // Traffic Light Pole
+    svg.append("rect")
+      .attr("x", 270)
+      .attr("y", 50)
+      .attr("width", 60)
+      .attr("height", 300)
+      .attr("fill", "black");
+
+    // Add line below the traffic light (representing the pole)
+    svg.append("line")
+      .attr("x1", 300)
+      .attr("y1", 350)
+      .attr("x2", 300)
+      .attr("y2", 400)
+      .attr("stroke", "black")
+      .attr("stroke-width", 10);
+
+    // Add traffic light circles (red, yellow, green)
+    const lights = [
+      { color: "red", cy: 100, active: true },
+      { color: "yellow", cy: 180, active: false },
+      { color: "green", cy: 260, active: false }
+    ];
+
+    const trafficLight = svg.selectAll(".light")
+      .data(lights)
+      .enter()
+      .append("circle")
+      .attr("class", "light")
+      .attr("cx", 300)
+      .attr("cy", d => d.cy)
+      .attr("r", 30)
+      .attr("fill", d => (d.active ? d.color : "grey"));
+
+    // Function to change the lights
+    function changeLights() {
+      // Find the currently active light
+      let activeIndex = lights.findIndex(light => light.active);
+
+      // Deactivate the current light
+      lights[activeIndex].active = false;
+
+      // Activate the next light in the cycle (loop back after the last one)
+      activeIndex = (activeIndex + 1) % lights.length;
+      lights[activeIndex].active = true;
+
+      // Update the traffic light display
+      trafficLight
+        .data(lights)
+        .transition()
+        .duration(500)
+        .attr("fill", d => (d.active ? d.color : "grey"));
+
+      // Call the function again after a delay (time per light)
+      setTimeout(changeLights, 2000);
+    }
+
+    // Start the traffic light sequence
+    changeLights();
+
+    // Group for cop car and siren lights
+    const copCarGroup = svg.append("g");
+
+    // Cop Car (Trapezoid)
+    copCarGroup.append("polygon")
+      .attr("points", "50,300 80,270 180,270 210,300")
+      .attr("fill", "blue")
+      .attr("stroke", "black")
+      .attr("stroke-width", 2);
+
+    // Cop Car Siren Lights
+    const sirenRed = copCarGroup.append("circle")
+      .attr("cx", 115)
+      .attr("cy", 260)
+      .attr("r", 8)
+      .attr("fill", "red");
+
+    const sirenBlue = copCarGroup.append("circle")
+      .attr("cx", 145)
+      .attr("cy", 260)
+      .attr("r", 8)
+      .attr("fill", "blue");
+
+    // Function to toggle siren lights
+    function toggleSiren() {
+      sirenRed.transition().duration(500).attr("fill", "blue");
+      sirenBlue.transition().duration(500).attr("fill", "red");
+      setTimeout(() => {
+        sirenRed.transition().duration(500).attr("fill", "red");
+        sirenBlue.transition().duration(500).attr("fill", "blue");
+      }, 500);
+    }
+
+    setInterval(toggleSiren, 1000); // Toggle siren lights every second
+
+    let carMoved = false; // Track if the car has moved
+
+    // Animate the cop car based on traffic light state
+    function moveCopCar() {
+      if (carMoved) return; // Stop further movement if the car has already moved
+
+      if (lights[2].active) { // Move only when green is active
+        carMoved = true; // Set the flag to true
+        copCarGroup.transition()
+          .duration(3000)
+          .ease(d3.easeLinear)
+          .attr("transform", "translate(600,0)");
+      }
+    }
+
+    setInterval(moveCopCar, 1000); // Check the traffic light state regularly
+  </script>
+</head>
+<body>
+  <div id="container"> Cop Car Going Through A Traffic Light</div>
+</body>
+</html>
